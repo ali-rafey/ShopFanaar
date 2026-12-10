@@ -11,7 +11,7 @@
 //
 // The path deliberately avoids words like "pixel" or "facebook" that ad
 // blockers filter.
-import { browserUserData, parseBody, sendToMeta, sourceUrl } from "../server/meta.js";
+import { browserUserData, keepCookies, parseBody, sendToMeta, sourceUrl } from "../server/meta.js";
 
 const EVENTS = new Set(["PageView", "ViewContent", "AddToCart", "InitiateCheckout"]);
 const EVENT_ID = /^[A-Za-z]+-[A-Za-z0-9-]{8,64}$/;
@@ -45,18 +45,21 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   if (!process.env.META_CAPI_TOKEN) return res.status(500).json({ error: "META_CAPI_TOKEN not set" });
 
-  const { event, id, url, data } = parseBody(req);
+  const { event, id, url, data, eid } = parseBody(req);
   if (!EVENTS.has(event)) return res.status(400).json({ error: "unsupported event" });
   if (!EVENT_ID.test(String(id || ""))) return res.status(400).json({ error: "bad event id" });
   if (BOT.test(String(req.headers["user-agent"] || ""))) return res.status(204).end();
 
+  const pageUrl = sourceUrl(req, url);
+  const userData = browserUserData(req, { url: pageUrl, eid });
+  keepCookies(req, res, userData);
   const sent = await sendToMeta({
     event_name: event,
     event_time: Math.floor(Date.now() / 1000),
     event_id: id,
     action_source: "website",
-    event_source_url: sourceUrl(req, url),
-    user_data: browserUserData(req),
+    event_source_url: pageUrl,
+    user_data: userData,
     custom_data: customData(data),
   });
   if (!sent.ok) {

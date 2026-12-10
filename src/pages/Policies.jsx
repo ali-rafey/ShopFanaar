@@ -103,88 +103,50 @@ export function Privacy() {
     <InfoLayout
       eyebrow="Policies"
       title="Privacy policy"
-      lead="What we collect when you use shopfanaar.com, why, and who it's shared with."
-      updated="15 November 2026"
+      lead="We collect only what we need to deliver your orders, market our pieces and make better decisions. We never sell it."
+      updated="11 December 2026"
     >
       <InfoSection title="What we collect">
         <ul>
           <li>
-            <strong>When you order:</strong> your name, mobile number, delivery address, city,
-            optional email and any delivery note, plus what you ordered.
+            <strong>Your order:</strong> name, mobile number, address, email (optional) and what
+            you bought.
           </li>
           <li>
-            <strong>When you join our list:</strong> your email address.
+            <strong>Your visits:</strong> how you found us, the pages you view, your cart, your
+            device and approximate city, using cookies.
           </li>
           <li>
-            <strong>When you contact us:</strong> your name, the contact details you give and your
-            message.
-          </li>
-          <li>
-            <strong>While you browse:</strong> so we can see how people use the store, your
-            browser keeps a random ID and tells us which pages you open, how you arrived (for
-            example from Instagram), your device type, what you add to your cart, whether you open
-            the checkout or place an order, and your approximate city, which our hosting provider
-            estimates from your connection (we don&apos;t store your IP address). We keep this for
-            90 days. It isn&apos;t linked to your name, contact details or order and isn&apos;t
-            shared with anyone. When you order, how you found us (for example which of our ads you
-            clicked) is saved with the order.
-          </li>
-          <li>
-            <strong>To stop fake orders:</strong> each order also keeps a scrambled (one-way) code of
-            the internet connection and of the browser it was placed from — not your IP address
-            itself — so we can spot many orders under different names from one place.
-          </li>
-          <li>
-            <strong>When you track an order:</strong> the number you enter is only used to find
-            your orders. To stop misuse, we keep a scrambled (one-way) code of your connection
-            for a day — not your IP address itself.
-          </li>
-          <li>
-            <strong>On your device:</strong> your cart, saved pieces and (if you choose) your
-            checkout details are stored in your own browser so they&apos;re there next time. We
-            don&apos;t see these until you place an order.
+            <strong>Anything you send us:</strong> messages, and your email if you join our list.
           </li>
         </ul>
       </InfoSection>
-      <InfoSection title="How we use it">
+      <InfoSection title="Why">
         <p>
-          To confirm, pack and deliver your order, to contact you about it, to handle exchanges
-          and questions, and — only if you joined our list — to tell you about new pieces and
-          restocks. We don&apos;t sell your information.
+          To deliver your orders, for marketing, and for reliable data and analytics that help us
+          make better decisions and stop fake orders.
         </p>
       </InfoSection>
-      <InfoSection title="Who we share it with">
+      <InfoSection title="Who sees it">
         <ul>
           <li>
-            <strong>Courier partners</strong> receive your name, phone number and address so they
-            can deliver your parcel and collect payment.
+            <strong>Our courier,</strong> to deliver your parcel.
           </li>
           <li>
-            <strong>Meta (Facebook/Instagram):</strong> we use the Meta Pixel and Meta&apos;s
-            Conversions API to measure our ads. They record visits and actions such as viewing a
-            product, adding to cart and purchasing, and use cookies in your browser. When you
-            order, we also send Meta your mobile number, email (if given), name and city in hashed
-            (one-way scrambled) form, along with the order value, so Meta can tell which ads led to
-            orders.
+            <strong>Meta (Facebook and Instagram),</strong> to measure and show our ads, through
+            cookies on this site and, when you order, your contact details in scrambled form.
           </li>
           <li>
-            <strong>Service providers</strong> that run the website and store orders securely
-            (our hosting and database providers), only to operate the store.
+            <strong>Our hosting services,</strong> which run the store. Your orders are kept
+            secure and only Fanaar staff can see them.
           </li>
         </ul>
       </InfoSection>
       <InfoSection title="Your choices">
         <p>
-          You can ask us what information we hold about you, to correct it, or to delete it, and
-          you can leave our email list at any time — just{" "}
-          <Link to="/pages/contact">contact us</Link>. You can clear cookies and stored data in
-          your browser settings, and manage ad preferences in your Meta account.
-        </p>
-      </InfoSection>
-      <InfoSection title="Keeping it safe">
-        <p>
-          Orders are stored in a secured database that only authorised Fanaar staff can access.
-          We keep order records as long as needed for delivery, exchanges and our accounts.
+          <Link to="/pages/contact">Contact us</Link> any time to see, correct or delete your
+          information, or to leave our email list. You can clear cookies in your browser and
+          manage ads in your Facebook or Instagram settings.
         </p>
       </InfoSection>
     </InfoLayout>

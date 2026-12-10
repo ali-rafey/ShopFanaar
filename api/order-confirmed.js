@@ -15,7 +15,7 @@
 // The path deliberately avoids words like "pixel" or "facebook" that ad
 // blockers filter.
 import crypto from "node:crypto";
-import { browserUserData, parseBody, sendToMeta, sourceUrl } from "../server/meta.js";
+import { browserUserData, keepCookies, parseBody, sendToMeta, sourceUrl } from "../server/meta.js";
 
 const MAX_AGE_MS = 60 * 60 * 1000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -61,7 +61,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   if (!process.env.META_CAPI_TOKEN) return res.status(500).json({ error: "META_CAPI_TOKEN not set" });
 
-  const { id, phone, email, url } = parseBody(req);
+  const { id, phone, email, url, eid } = parseBody(req);
   if (!UUID.test(String(id || ""))) return res.status(400).json({ error: "bad order id" });
 
   let order;
@@ -87,14 +87,17 @@ export default async function handler(req, res) {
   const names = String(order.customer_name || "").trim().split(/\s+/);
   const cleanEmail = String(email || "").trim().toLowerCase();
 
+  const pageUrl = sourceUrl(req, url);
+  const browser = browserUserData(req, { url: pageUrl, eid });
+  keepCookies(req, res, browser);
   const userData = {
+    ...browser,
     ph: hashed(`92${local.slice(1)}`), // international form, as Meta expects
     em: hashed(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail) ? cleanEmail : ""),
     fn: hashed(squash(names[0])),
     ln: hashed(names.length > 1 ? squash(names[names.length - 1]) : ""),
     ct: hashed(squash(order.city)),
     country: hashed("pk"),
-    ...browserUserData(req),
   };
   Object.keys(userData).forEach((k) => userData[k] === undefined && delete userData[k]);
 
@@ -103,7 +106,7 @@ export default async function handler(req, res) {
     event_time: Math.floor(new Date(order.created_at).getTime() / 1000),
     event_id: `order-${order.id}`,
     action_source: "website",
-    event_source_url: sourceUrl(req, url),
+    event_source_url: pageUrl,
     user_data: userData,
     custom_data: {
       currency: "PKR",

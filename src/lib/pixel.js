@@ -18,6 +18,11 @@
 // The pixel starts in main.jsx before React renders, so events fired from a
 // page's first effects (e.g. ViewContent on a product landing) are never
 // lost. It is never loaded on /admin.
+//
+// Every event — from the pixel and from our server — also carries this
+// browser's external ID (externalId below), so Meta can tie a browser's
+// visits together and to its order. Our server re-saves Meta's cookies and
+// that ID on each event, so Safari keeps them for their full life.
 export const PIXEL_ID =
   import.meta.env.VITE_META_PIXEL_ID || "1278679466701518";
 
@@ -25,26 +30,68 @@ const CURRENCY = "PKR";
 const SERVER_EVENTS = new Set(["PageView", "ViewContent", "AddToCart", "InitiateCheckout"]);
 let loaded = false;
 
+const readCookie = (name) => {
+  try {
+    return document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`))?.[1];
+  } catch {
+    return undefined;
+  }
+};
+const writeCookie = (name, value, maxAge) => {
+  try {
+    const domain = /(^|\.)shopfanaar\.com$/.test(location.hostname) ? "; domain=.shopfanaar.com" : "";
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${name}=${value}; max-age=${maxAge}; path=/; SameSite=Lax${domain}${secure}`;
+  } catch {
+    /* cookies disabled */
+  }
+};
+
 // Meta's first-party cookies: _fbp (this browser) and _fbc (the ad click that
 // brought it here, from ?fbclid=). The pixel sets them itself; when an ad
 // blocker stops the pixel we set them in Meta's format, so the server copies
 // of events can still be matched to the visitor and to the ad.
 function ensureMetaCookies() {
-  const read = (name) => document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`))?.[1];
-  const write = (name, value) => {
-    const domain = /(^|\.)shopfanaar\.com$/.test(location.hostname) ? "; domain=.shopfanaar.com" : "";
-    const secure = location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `${name}=${value}; max-age=7776000; path=/; SameSite=Lax${domain}${secure}`;
-  };
-  try {
-    if (!read("_fbp")) write("_fbp", `fb.1.${Date.now()}.${Math.floor(Math.random() * 1e10)}`);
-    const fbclid = new URLSearchParams(location.search).get("fbclid");
-    if (fbclid && /^[\w-]+$/.test(fbclid) && !(read("_fbc") || "").endsWith(`.${fbclid}`)) {
-      write("_fbc", `fb.1.${Date.now()}.${fbclid}`);
-    }
-  } catch {
-    /* cookies disabled */
+  if (!readCookie("_fbp")) writeCookie("_fbp", `fb.1.${Date.now()}.${Math.floor(Math.random() * 1e10)}`, 7776000);
+  const fbclid = new URLSearchParams(location.search).get("fbclid");
+  if (fbclid && /^[\w-]+$/.test(fbclid) && !(readCookie("_fbc") || "").endsWith(`.${fbclid}`)) {
+    writeCookie("_fbc", `fb.1.${Date.now()}.${fbclid}`, 7776000);
   }
+}
+
+// This browser's external ID for Meta: 64 random hex characters — the shape
+// of a SHA-256 hash, so the pixel passes it on as it is and our server sends
+// the very same value. Random, so it says nothing about the shopper, and
+// separate from the ID our own visitor count uses. Kept in a cookie (which
+// our server re-saves) with a localStorage copy.
+const EID_COOKIE = "fanaar_eid";
+const EID_KEY = "fanaar-eid";
+const EID = /^[a-f0-9]{64}$/;
+let eid = null;
+
+export function externalId() {
+  if (eid) return eid;
+  let value = readCookie(EID_COOKIE);
+  if (!EID.test(value || "")) {
+    try {
+      value = localStorage.getItem(EID_KEY);
+    } catch {
+      value = null;
+    }
+  }
+  if (!EID.test(value || "")) {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    value = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  eid = value;
+  writeCookie(EID_COOKIE, value, 15552000); // 180 days, renewed on every visit
+  try {
+    localStorage.setItem(EID_KEY, value);
+  } catch {
+    /* storage blocked — the cookie and memory copy still work */
+  }
+  return value;
 }
 
 // Inject the official Meta Pixel base code once. We intentionally do NOT fire
@@ -80,7 +127,8 @@ export function initPixel() {
   );
   /* eslint-enable */
 
-  window.fbq("init", PIXEL_ID);
+  // Manual advanced matching: the external ID goes with every pixel event.
+  window.fbq("init", PIXEL_ID, { external_id: externalId() });
   loaded = true;
 }
 
@@ -104,7 +152,9 @@ export function track(event, data, eventID) {
     if (eventID) window.fbq("track", event, data, { eventID });
     else window.fbq("track", event, data);
   }
-  if (mirrored) postToServer("/api/shop-activity", { event, id: eventID, url: window.location.href, data });
+  if (mirrored) {
+    postToServer("/api/shop-activity", { event, id: eventID, url: window.location.href, data, eid: externalId() });
+  }
 }
 
 const newEventId = (event) =>
@@ -139,7 +189,15 @@ export function trackPageView(path = window.location.pathname) {
   track("PageView");
 }
 
+// Once per product view: a repeat for the same product within a second (a
+// page effect running twice) isn't a second view, so it's ignored — while
+// coming back to the product later counts again.
+let lastViewContent = { id: null, at: 0 };
+
 export function trackViewContent(product) {
+  const now = Date.now();
+  if (lastViewContent.id === product.id && now - lastViewContent.at < 1000) return;
+  lastViewContent = { id: product.id, at: now };
   track("ViewContent", {
     content_ids: [String(product.id)],
     content_name: product.title,
@@ -215,6 +273,7 @@ function sendServerPurchase(order, customer) {
     phone: customer.phone,
     email: customer.email,
     url: window.location.href,
+    eid: externalId(),
   });
 }
 
