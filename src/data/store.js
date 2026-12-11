@@ -36,6 +36,7 @@ export const infoPages = [
   { to: "/policies/shipping-policy", label: "Shipping" },
   { to: "/policies/refund-policy", label: "Returns" },
   { to: "/policies/privacy-policy", label: "Privacy" },
+  { to: "/policies/terms-of-service", label: "Terms" },
 ];
 
 // Home page hero — the black & white portrait from the live store.

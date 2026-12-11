@@ -68,7 +68,7 @@ export function Returns() {
       <InfoSection title="7-day exchanges">
         <p>
           You can exchange a piece within 7 days of delivery for a different size or another
-          item, subject to availability.
+          item, subject to availability. Change-of-mind purchases are exchanged, not refunded.
         </p>
       </InfoSection>
       <InfoSection title="Condition">
@@ -91,7 +91,8 @@ export function Returns() {
       <InfoSection title="Damaged or incorrect items">
         <p>
           If your order arrives damaged or isn&apos;t what you ordered, contact us within 7 days
-          of delivery with your order number and a photo, and we&apos;ll put it right.
+          of delivery with your order number and a photo. We&apos;ll exchange it or refund you to
+          your own bank account (or back to your card if you paid online).
         </p>
       </InfoSection>
     </InfoLayout>
@@ -133,6 +134,10 @@ export function Privacy() {
             <strong>Our courier,</strong> to deliver your parcel.
           </li>
           <li>
+            <strong>XPay,</strong> to process online payments. Your card details go straight to
+            XPay; we never see or store them.
+          </li>
+          <li>
             <strong>Meta (Facebook and Instagram),</strong> to measure and show our ads, through
             cookies on this site and, when you order, your contact details in scrambled form.
           </li>
@@ -147,6 +152,63 @@ export function Privacy() {
           <Link to="/pages/contact">Contact us</Link> any time to see, correct or delete your
           information, or to leave our email list. You can clear cookies in your browser and
           manage ads in your Facebook or Instagram settings.
+        </p>
+      </InfoSection>
+    </InfoLayout>
+  );
+}
+
+export function Terms() {
+  return (
+    <InfoLayout
+      eyebrow="Policies"
+      title="Terms & conditions"
+      lead="By ordering from shopfanaar.com, you agree to these terms."
+      updated="11 December 2026"
+    >
+      <InfoSection title="Orders & prices">
+        <p>
+          Prices are in Pakistani rupees, and the delivery charge is shown at checkout. We confirm
+          every order by call or WhatsApp before dispatch, and may cancel an order we can&apos;t
+          confirm, or one with a piece that&apos;s out of stock or priced in error.
+        </p>
+      </InfoSection>
+      <InfoSection title="Payment">
+        <p>
+          Pay cash on delivery, or online through XPay. Online payments are processed securely by
+          XPay; we never see or store your card details.
+        </p>
+      </InfoSection>
+      <InfoSection title="Delivery">
+        <p>
+          We deliver across Pakistan. Times and charges are in our{" "}
+          <Link to="/policies/shipping-policy">shipping policy</Link>.
+        </p>
+      </InfoSection>
+      <InfoSection title="Exchanges & refunds">
+        <ul>
+          <li>
+            Exchange a piece within 7 days of delivery for another size or item, subject to
+            availability, as set out in our{" "}
+            <Link to="/policies/refund-policy">exchanges &amp; returns policy</Link>.
+            Change-of-mind purchases are exchanged, not refunded.
+          </li>
+          <li>
+            If a piece arrives damaged or isn&apos;t what you ordered, we&apos;ll exchange it or
+            refund you to your own bank account (or back to your card if you paid online).
+          </li>
+          <li>
+            If an order paid online is cancelled before dispatch, by you or by us, we refund it in
+            full.
+          </li>
+        </ul>
+      </InfoSection>
+      <InfoSection title="Other terms">
+        <p>
+          We handle your details as set out in our{" "}
+          <Link to="/policies/privacy-policy">privacy policy</Link>. These terms follow the laws
+          of Pakistan, and we may update them; the latest version is always on this page.
+          Questions? <Link to="/pages/contact">Contact us</Link>.
         </p>
       </InfoSection>
     </InfoLayout>

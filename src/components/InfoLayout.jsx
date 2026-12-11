@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import { infoPages } from "../data/store";
 
-// Shared frame for Contact / Shipping / Returns / Privacy.
+// Shared frame for Contact / Shipping / Returns / Privacy / Terms.
 export default function InfoLayout({ eyebrow, title, lead, updated, wide, children }) {
   useEffect(() => {
     const previous = document.title;

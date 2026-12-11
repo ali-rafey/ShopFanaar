@@ -15,7 +15,7 @@ import Checkout from "./pages/Checkout";
 import OrderStatus from "./pages/OrderStatus";
 import TrackOrder from "./pages/TrackOrder";
 import Contact from "./pages/Contact";
-import { Shipping, Returns, Privacy } from "./pages/Policies";
+import { Shipping, Returns, Privacy, Terms } from "./pages/Policies";
 import NotFound from "./pages/NotFound";
 
 // The admin is its own bundle — shoppers never download it.
@@ -72,11 +72,13 @@ function Storefront() {
           <Route path="/policies/shipping-policy" element={<Shipping />} />
           <Route path="/policies/refund-policy" element={<Returns />} />
           <Route path="/policies/privacy-policy" element={<Privacy />} />
+          <Route path="/policies/terms-of-service" element={<Terms />} />
           {/* Short aliases */}
           <Route path="/contact" element={<Navigate to="/pages/contact" replace />} />
           <Route path="/shipping" element={<Navigate to="/policies/shipping-policy" replace />} />
           <Route path="/returns" element={<Navigate to="/policies/refund-policy" replace />} />
           <Route path="/privacy" element={<Navigate to="/policies/privacy-policy" replace />} />
+          <Route path="/terms" element={<Navigate to="/policies/terms-of-service" replace />} />
           <Route path="/track-order" element={<Navigate to="/track" replace />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
