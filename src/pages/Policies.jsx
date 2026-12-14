@@ -105,7 +105,7 @@ export function Privacy() {
       eyebrow="Policies"
       title="Privacy policy"
       lead="We collect only what we need to deliver your orders, market our pieces and make better decisions. We never sell it."
-      updated="11 December 2026"
+      updated="14 December 2026"
     >
       <InfoSection title="What we collect">
         <ul>
@@ -152,6 +152,12 @@ export function Privacy() {
           <Link to="/pages/contact">Contact us</Link> any time to see, correct or delete your
           information, or to leave our email list. You can clear cookies in your browser and
           manage ads in your Facebook or Instagram settings.
+        </p>
+      </InfoSection>
+      <InfoSection title="Our address">
+        <p>
+          Fanaar sells online only; we don&apos;t have a retail shop. We manage our online sales
+          privately from 54H Tech Town, Faisalabad, Pakistan.
         </p>
       </InfoSection>
     </InfoLayout>
